@@ -87,6 +87,7 @@
                                     data-delete-action="<?= e(app_url('/certificates/destroy/' . $item['id'])) ?>"
                                     data-delete-id="<?= e((string) $item['id']) ?>"
                                     data-delete-label="<?= e($item['number'] . ' - ' . ($item['trade_name'] ?: $item['legal_name'])) ?>"
+                                    <?= delete_button_attrs(false) ?>
                                 >Excluir</button>
                             </div>
                         <?php else: ?>

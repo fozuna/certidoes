@@ -92,16 +92,20 @@ $currentUser = Auth::user();
             <div class="text-sm text-muted" data-delete-record-id>-</div>
         </div>
         <div class="alert alert-error">Esta operacao e irreversivel. O registro sera removido permanentemente apos a confirmacao.</div>
+        <div class="alert alert-error hidden" data-delete-block-panel>
+            <strong>Exclusao bloqueada.</strong>
+            <div data-delete-block-message></div>
+        </div>
         <form method="post" data-delete-form>
             <input type="hidden" name="_token" value="<?= e(Csrf::token()) ?>">
-            <div class="form-group mb-4">
+            <div class="form-group mb-4" data-delete-password-group>
                 <label class="label">Senha do usuario logado</label>
                 <input class="input" type="password" name="current_password" autocomplete="current-password" required>
             </div>
-            <div class="text-sm text-muted mb-6">Para registros criticos, a exclusao so prossegue com a sua senha atual. Se houver vinculos dependentes, a remocao sera bloqueada automaticamente.</div>
+            <div class="text-sm text-muted mb-6" data-delete-password-help>Para registros criticos, a exclusao so prossegue com a sua senha atual. Se houver vinculos dependentes, a remocao sera bloqueada automaticamente.</div>
             <div class="action-group action-group-modal">
                 <button type="button" class="btn btn-secondary" data-close-delete-modal>Cancelar</button>
-                <button type="submit" class="btn btn-action btn-action-delete">Confirmar Exclusao</button>
+                <button type="submit" class="btn btn-action btn-action-delete" data-delete-submit>Confirmar Exclusao</button>
             </div>
         </form>
     </div>

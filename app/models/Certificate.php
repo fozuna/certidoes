@@ -67,22 +67,25 @@ class Certificate extends Model
         return $stmt->fetchAll();
     }
 
-    public function deleteRecord(int $id): void
+    public function deleteRecord(int $id): bool
     {
         $certificate = $this->find($id);
         if (!$certificate) {
-            return;
+            return false;
         }
 
         $stmt = $this->db->prepare('DELETE FROM certificates WHERE id = :id');
         $stmt->execute(['id' => $id]);
+        $deleted = $stmt->rowCount() > 0;
 
-        if (!empty($certificate['file_name'])) {
+        if ($deleted && !empty($certificate['file_name'])) {
             $file = rtrim((string) Config::get('UPLOAD_DIR'), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $certificate['file_name'];
             if (is_file($file)) {
                 @unlink($file);
             }
         }
+
+        return $deleted;
     }
 
     public function create(array $data): int

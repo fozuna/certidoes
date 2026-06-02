@@ -111,9 +111,28 @@ class CompanyController extends Controller
         $this->validateCurrentPasswordOrFail('/companies');
         $this->blockDeletionWhenDependenciesExist($model->dependencySummary($companyId), '/companies', 'a empresa selecionada');
 
-        $model->deleteRecord($companyId);
-        (new ActivityLog())->add('Empresas', 'Exclusao', 'Empresa excluida: ' . $company['trade_name'], $companyId);
-        $this->redirect('/companies', 'Empresa excluida com sucesso.');
+        try {
+            $deleted = $model->deleteRecord($companyId);
+            if (!$deleted) {
+                Logger::error('Exclusao de empresa sem efeito.', [
+                    'company_id' => $companyId,
+                    'user_id' => Auth::id(),
+                ]);
+                $this->redirect('/companies', 'Nenhuma empresa foi excluida. Atualize a listagem e tente novamente.', 'error');
+            }
+
+            (new ActivityLog())->add('Empresas', 'Exclusao', 'Empresa excluida: ' . $company['trade_name'], $companyId);
+            $this->redirect('/companies', 'Empresa excluida com sucesso.');
+        } catch (Throwable $exception) {
+            Logger::error('Falha ao excluir empresa.', [
+                'company_id' => $companyId,
+                'user_id' => Auth::id(),
+                'message' => $exception->getMessage(),
+                'file' => $exception->getFile(),
+                'line' => $exception->getLine(),
+            ]);
+            $this->redirect('/companies', 'Nao foi possivel excluir a empresa no momento.', 'error');
+        }
     }
 
     private function payload(): array
@@ -129,4 +148,3 @@ class CompanyController extends Controller
         ];
     }
 }
-

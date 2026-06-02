@@ -20,3 +20,21 @@ function action_button_class(string $action): string
         default => 'btn btn-action btn-secondary',
     };
 }
+
+function delete_button_attrs(bool $blocked, string $reason = ''): string
+{
+    $attrs = [
+        'data-delete-blocked="' . ($blocked ? '1' : '0') . '"',
+    ];
+
+    if ($reason !== '') {
+        $attrs[] = 'data-delete-block-reason="' . e($reason) . '"';
+    }
+
+    if ($blocked) {
+        $attrs[] = 'title="' . e($reason) . '"';
+        $attrs[] = 'aria-disabled="true"';
+    }
+
+    return implode(' ', $attrs);
+}

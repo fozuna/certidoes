@@ -83,9 +83,10 @@ class CertificateType extends Model
         ];
     }
 
-    public function deleteRecord(int $id): void
+    public function deleteRecord(int $id): bool
     {
         $stmt = $this->db->prepare('DELETE FROM certificate_types WHERE id = :id');
         $stmt->execute(['id' => $id]);
+        return $stmt->rowCount() > 0;
     }
 }

@@ -32,6 +32,12 @@
             <thead><tr><th>Empresa</th><th>CNPJ</th><th>Status</th><th>Indicadores</th><th>Acoes</th></tr></thead>
             <tbody>
             <?php foreach ($companies as $item): ?>
+                <?php
+                $deleteBlocked = (int) $item['certificates_count'] > 0;
+                $deleteReason = $deleteBlocked
+                    ? 'Existem ' . (int) $item['certificates_count'] . ' certidoes vinculadas a esta empresa.'
+                    : '';
+                ?>
                 <tr>
                     <td>
                         <div class="font-semibold"><?= e($item['trade_name']) ?></div>
@@ -50,10 +56,11 @@
                                 <a class="<?= e(action_button_class('edit')) ?>" href="<?= e(app_url('/companies/edit/' . $item['id'])) ?>">Editar</a>
                                 <button
                                     type="button"
-                                    class="<?= e(action_button_class('delete')) ?> js-delete-trigger"
+                                    class="<?= e(action_button_class('delete')) ?> js-delete-trigger<?= $deleteBlocked ? ' is-disabled' : '' ?>"
                                     data-delete-action="<?= e(app_url('/companies/destroy/' . $item['id'])) ?>"
                                     data-delete-id="<?= e((string) $item['id']) ?>"
                                     data-delete-label="<?= e($item['trade_name'] . ' - ' . format_cnpj($item['cnpj'])) ?>"
+                                    <?= delete_button_attrs($deleteBlocked, $deleteReason) ?>
                                 >Excluir</button>
                             </div>
                         <?php else: ?>

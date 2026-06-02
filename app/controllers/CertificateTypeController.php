@@ -93,9 +93,28 @@ class CertificateTypeController extends Controller
         $this->validateCurrentPasswordOrFail('/certificate-types');
         $this->blockDeletionWhenDependenciesExist($model->dependencySummary($typeId), '/certificate-types', 'o tipo de certidao selecionado');
 
-        $model->deleteRecord($typeId);
-        (new ActivityLog())->add('Tipos de certidao', 'Exclusao', 'Tipo de certidao excluido: ' . $type['name'], $typeId);
-        $this->redirect('/certificate-types', 'Tipo de certidao excluido com sucesso.');
+        try {
+            $deleted = $model->deleteRecord($typeId);
+            if (!$deleted) {
+                Logger::error('Exclusao de tipo de certidao sem efeito.', [
+                    'type_id' => $typeId,
+                    'user_id' => Auth::id(),
+                ]);
+                $this->redirect('/certificate-types', 'Nenhum tipo de certidao foi excluido. Atualize a listagem e tente novamente.', 'error');
+            }
+
+            (new ActivityLog())->add('Tipos de certidao', 'Exclusao', 'Tipo de certidao excluido: ' . $type['name'], $typeId);
+            $this->redirect('/certificate-types', 'Tipo de certidao excluido com sucesso.');
+        } catch (Throwable $exception) {
+            Logger::error('Falha ao excluir tipo de certidao.', [
+                'type_id' => $typeId,
+                'user_id' => Auth::id(),
+                'message' => $exception->getMessage(),
+                'file' => $exception->getFile(),
+                'line' => $exception->getLine(),
+            ]);
+            $this->redirect('/certificate-types', 'Nao foi possivel excluir o tipo de certidao no momento.', 'error');
+        }
     }
 
     private function payload(): array
@@ -111,4 +130,3 @@ class CertificateTypeController extends Controller
         ];
     }
 }
-

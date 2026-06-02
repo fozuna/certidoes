@@ -12,6 +12,7 @@
                 data-delete-action="<?= e(app_url('/certificates/destroy/' . $certificate['id'])) ?>"
                 data-delete-id="<?= e((string) $certificate['id']) ?>"
                 data-delete-label="<?= e($certificate['number'] . ' - ' . ($certificate['trade_name'] ?: $certificate['legal_name'])) ?>"
+                <?= delete_button_attrs(false) ?>
             >Excluir</button>
         <?php endif; ?>
         <a class="btn btn-secondary" href="<?= e(app_url('/certificates')) ?>">Voltar</a>

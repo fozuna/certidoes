@@ -62,6 +62,12 @@
     color: #882418;
     border-color: rgba(159, 45, 31, 0.24);
 }
+.btn.is-disabled,
+.btn:disabled {
+    opacity: .58;
+    cursor: not-allowed;
+    transform: none !important;
+}
 .btn-action-status {
     background: rgba(47, 122, 78, 0.14);
     color: #225639;
@@ -81,6 +87,9 @@
     justify-content: center;
     padding: 1.5rem;
     z-index: 120;
+}
+body.modal-open {
+    overflow: hidden;
 }
 .modal-overlay.hidden {
     display: none;

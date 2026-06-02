@@ -40,6 +40,14 @@
             </thead>
             <tbody>
             <?php foreach ($users as $item): ?>
+                <?php
+                $deleteBlocked = (int) $item['dependency_count'] > 0 || (int) $item['id'] === (int) Auth::id();
+                $deleteReason = (int) $item['id'] === (int) Auth::id()
+                    ? 'Nao e permitido excluir o proprio usuario autenticado.'
+                    : ((int) $item['dependency_count'] > 0
+                        ? 'Existem ' . (int) $item['dependency_count'] . ' vinculos de auditoria ou historico para este usuario.'
+                        : '');
+                ?>
                 <tr>
                     <td>
                         <div class="font-semibold"><?= e($item['name']) ?></div>
@@ -59,10 +67,11 @@
                                 </form>
                                 <button
                                     type="button"
-                                    class="<?= e(action_button_class('delete')) ?> js-delete-trigger"
+                                    class="<?= e(action_button_class('delete')) ?> js-delete-trigger<?= $deleteBlocked ? ' is-disabled' : '' ?>"
                                     data-delete-action="<?= e(app_url('/users/destroy/' . $item['id'])) ?>"
                                     data-delete-id="<?= e((string) $item['id']) ?>"
                                     data-delete-label="<?= e($item['name'] . ' (' . $item['email'] . ')') ?>"
+                                    <?= delete_button_attrs($deleteBlocked, $deleteReason) ?>
                                 >Excluir</button>
                             </div>
                         <?php else: ?>

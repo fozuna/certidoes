@@ -4,20 +4,34 @@ class User extends Model
 {
     public function all(array $filters = []): array
     {
-        $sql = 'SELECT id, name, email, role, is_active, last_login_at, created_at FROM users WHERE 1=1';
+        $sql = 'SELECT
+                u.id,
+                u.name,
+                u.email,
+                u.role,
+                u.is_active,
+                u.last_login_at,
+                u.created_at,
+                (
+                    (SELECT COUNT(*) FROM certificates c WHERE c.created_by = u.id OR c.updated_by = u.id) +
+                    (SELECT COUNT(*) FROM certificate_history ch WHERE ch.user_id = u.id) +
+                    (SELECT COUNT(*) FROM activity_logs al WHERE al.user_id = u.id)
+                ) AS dependency_count
+                FROM users u
+                WHERE 1=1';
         $params = [];
 
         if (!empty($filters['search'])) {
-            $sql .= ' AND (name LIKE :search OR email LIKE :search)';
+            $sql .= ' AND (u.name LIKE :search OR u.email LIKE :search)';
             $params['search'] = '%' . trim((string) $filters['search']) . '%';
         }
 
         if (($filters['status'] ?? '') !== '') {
-            $sql .= ' AND is_active = :status';
+            $sql .= ' AND u.is_active = :status';
             $params['status'] = (int) $filters['status'];
         }
 
-        $sql .= ' ORDER BY name ASC';
+        $sql .= ' ORDER BY u.name ASC';
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll();
@@ -146,9 +160,10 @@ class User extends Model
         return $summary;
     }
 
-    public function deleteRecord(int $id): void
+    public function deleteRecord(int $id): bool
     {
         $stmt = $this->db->prepare('DELETE FROM users WHERE id = :id');
         $stmt->execute(['id' => $id]);
+        return $stmt->rowCount() > 0;
     }
 }

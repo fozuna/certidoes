@@ -32,6 +32,12 @@
             <thead><tr><th>Tipo</th><th>Orgao</th><th>Periodicidade</th><th>Alerta</th><th>Acoes</th></tr></thead>
             <tbody>
             <?php foreach ($types as $item): ?>
+                <?php
+                $deleteBlocked = (int) $item['certificates_count'] > 0;
+                $deleteReason = $deleteBlocked
+                    ? 'Existem ' . (int) $item['certificates_count'] . ' certidoes vinculadas a este tipo.'
+                    : '';
+                ?>
                 <tr>
                     <td>
                         <div class="font-semibold"><?= e($item['name']) ?></div>
@@ -50,10 +56,11 @@
                                 <a class="<?= e(action_button_class('edit')) ?>" href="<?= e(app_url('/certificate-types/edit/' . $item['id'])) ?>">Editar</a>
                                 <button
                                     type="button"
-                                    class="<?= e(action_button_class('delete')) ?> js-delete-trigger"
+                                    class="<?= e(action_button_class('delete')) ?> js-delete-trigger<?= $deleteBlocked ? ' is-disabled' : '' ?>"
                                     data-delete-action="<?= e(app_url('/certificate-types/destroy/' . $item['id'])) ?>"
                                     data-delete-id="<?= e((string) $item['id']) ?>"
                                     data-delete-label="<?= e($item['name'] . ' - ' . $item['issuing_body']) ?>"
+                                    <?= delete_button_attrs($deleteBlocked, $deleteReason) ?>
                                 >Excluir</button>
                             </div>
                         <?php else: ?>

@@ -128,9 +128,28 @@ class UserController extends Controller
         $this->validateCurrentPasswordOrFail('/users');
         $this->blockDeletionWhenDependenciesExist($model->dependencySummary($userId), '/users', 'o usuario selecionado');
 
-        $model->deleteRecord($userId);
-        (new ActivityLog())->add('Usuarios', 'Exclusao', 'Usuario excluido do sistema: ' . $user['email'], $userId);
-        $this->redirect('/users', 'Usuario excluido com sucesso.');
+        try {
+            $deleted = $model->deleteRecord($userId);
+            if (!$deleted) {
+                Logger::error('Exclusao de usuario sem efeito.', [
+                    'user_id' => $userId,
+                    'actor_id' => Auth::id(),
+                ]);
+                $this->redirect('/users', 'Nenhum usuario foi excluido. Atualize a listagem e tente novamente.', 'error');
+            }
+
+            (new ActivityLog())->add('Usuarios', 'Exclusao', 'Usuario excluido do sistema: ' . $user['email'], $userId);
+            $this->redirect('/users', 'Usuario excluido com sucesso.');
+        } catch (Throwable $exception) {
+            Logger::error('Falha ao excluir usuario.', [
+                'user_id' => $userId,
+                'actor_id' => Auth::id(),
+                'message' => $exception->getMessage(),
+                'file' => $exception->getFile(),
+                'line' => $exception->getLine(),
+            ]);
+            $this->redirect('/users', 'Nao foi possivel excluir o usuario no momento.', 'error');
+        }
     }
 
     private function payload(): array
@@ -145,4 +164,3 @@ class UserController extends Controller
         ];
     }
 }
-

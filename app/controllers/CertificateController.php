@@ -134,9 +134,28 @@ class CertificateController extends Controller
             (string) ($certificate['trade_name'] ?: $certificate['legal_name'])
         );
 
-        $model->deleteRecord($certificateId);
-        (new ActivityLog())->add('Certidoes', 'Exclusao', 'Certidao excluida: ' . $identifier, $certificateId);
-        $this->redirect('/certificates', 'Certidao excluida com sucesso.');
+        try {
+            $deleted = $model->deleteRecord($certificateId);
+            if (!$deleted) {
+                Logger::error('Exclusao de certidao sem efeito.', [
+                    'certificate_id' => $certificateId,
+                    'user_id' => Auth::id(),
+                ]);
+                $this->redirect('/certificates', 'Nenhuma certidao foi excluida. Atualize a listagem e tente novamente.', 'error');
+            }
+
+            (new ActivityLog())->add('Certidoes', 'Exclusao', 'Certidao excluida: ' . $identifier, $certificateId);
+            $this->redirect('/certificates', 'Certidao excluida com sucesso.');
+        } catch (Throwable $exception) {
+            Logger::error('Falha ao excluir certidao.', [
+                'certificate_id' => $certificateId,
+                'user_id' => Auth::id(),
+                'message' => $exception->getMessage(),
+                'file' => $exception->getFile(),
+                'line' => $exception->getLine(),
+            ]);
+            $this->redirect('/certificates', 'Nao foi possivel excluir a certidao no momento.', 'error');
+        }
     }
 
     private function payload(): array
@@ -164,4 +183,3 @@ class CertificateController extends Controller
         ];
     }
 }
-

@@ -37,9 +37,35 @@ spl_autoload_register(function (string $class): void {
 
 Config::load($config);
 date_default_timezone_set((string) Config::get('DEFAULT_TIMEZONE', 'America/Sao_Paulo'));
-Session::start();
-Auth::bootstrap();
 
-$router = new Router();
-require __DIR__ . '/routes.php';
-$router->dispatch(Request::method(), Request::path());
+#region debug-point login-http-500-bootstrap
+try {
+    Logger::info('Bootstrap iniciado.', [
+        'request_method' => $_SERVER['REQUEST_METHOD'] ?? 'CLI',
+        'request_uri' => $_SERVER['REQUEST_URI'] ?? '',
+        'url_base' => Config::get('URL_BASE'),
+        'session_save_path' => Config::get('SESSION_SAVE_PATH'),
+        'config_exists' => is_file(__DIR__ . '/config/config.php'),
+    ]);
+
+    Session::start();
+    Auth::bootstrap();
+
+    $router = new Router();
+    require __DIR__ . '/routes.php';
+    $router->dispatch(Request::method(), Request::path());
+} catch (Throwable $exception) {
+    Logger::error('Excecao nao tratada no bootstrap.', [
+        'request_method' => $_SERVER['REQUEST_METHOD'] ?? 'CLI',
+        'request_uri' => $_SERVER['REQUEST_URI'] ?? '',
+        'url_base' => Config::get('URL_BASE'),
+        'session_save_path' => Config::get('SESSION_SAVE_PATH'),
+        'message' => $exception->getMessage(),
+        'file' => $exception->getFile(),
+        'line' => $exception->getLine(),
+        'trace' => $exception->getTraceAsString(),
+    ]);
+
+    throw $exception;
+}
+#endregion

@@ -10,7 +10,8 @@ class Request
     public static function path(): string
     {
         $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-        $basePath = parse_url((string) Config::get('URL_BASE', ''), PHP_URL_PATH) ?: '';
+        $baseUrl = trim((string) Config::get('URL_BASE', ''), " \t\n\r\0\x0B`");
+        $basePath = parse_url($baseUrl, PHP_URL_PATH) ?: '';
 
         if ($basePath && str_starts_with($uri, $basePath)) {
             $uri = substr($uri, strlen($basePath));

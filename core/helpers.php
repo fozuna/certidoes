@@ -2,7 +2,8 @@
 
 function app_url(string $path = ''): string
 {
-    return rtrim((string) Config::get('URL_BASE', ''), '/') . '/' . ltrim($path, '/');
+    $baseUrl = trim((string) Config::get('URL_BASE', ''), " \t\n\r\0\x0B`");
+    return rtrim($baseUrl, '/') . '/' . ltrim($path, '/');
 }
 
 function redirect(string $path): never

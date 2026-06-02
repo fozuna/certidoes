@@ -4,13 +4,24 @@ class Setting extends Model
 {
     public function all(): array
     {
-        $stmt = $this->db->query('SELECT setting_key, setting_value FROM settings ORDER BY setting_key ASC');
-        $pairs = $stmt->fetchAll();
-        $settings = [];
-        foreach ($pairs as $row) {
-            $settings[$row['setting_key']] = $row['setting_value'];
+        try {
+            $stmt = $this->db->query('SELECT setting_key, setting_value FROM settings ORDER BY setting_key ASC');
+            $pairs = $stmt->fetchAll();
+            $settings = [];
+            foreach ($pairs as $row) {
+                $settings[$row['setting_key']] = $row['setting_value'];
+            }
+
+            return $settings;
+        } catch (Throwable $exception) {
+            Logger::error('Falha ao carregar configuracoes dinamicas.', [
+                'message' => $exception->getMessage(),
+                'file' => $exception->getFile(),
+                'line' => $exception->getLine(),
+            ]);
+
+            return [];
         }
-        return $settings;
     }
 
     public function updateMany(array $data): void
